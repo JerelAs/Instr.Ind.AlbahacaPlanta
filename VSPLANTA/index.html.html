@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estado del Cultivo de Albahaca</title>
+  <style>
+    body {
+      font-family: "Comic Sans MS", sans-serif;
+      text-align: center;
+      background: linear-gradient(to bottom, #d5f5dc, #b6e6b1);
+      color: #2d572c;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    h1 {
+      margin-top: 20px;
+      font-size: 2.2em;
+    }
+
+    .contenedor {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    #planta-img {
+      width: 300px;
+      height: auto;
+      border-radius: 20px;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+      margin-bottom: 20px;
+      transition: transform 1s ease-in-out;
+    }
+
+    #mensaje {
+      font-size: 1.8em;
+      padding: 15px 30px;
+      border-radius: 15px;
+      background-color: rgba(255, 255, 255, 0.8);
+      display: inline-block;
+    }
+
+    #mensaje.feliz { background-color: #baf7ba; color: #166a16; }
+    #mensaje.seca { background-color: #ffe8b3; color: #8b5e00; }
+    #mensaje.mojada { background-color: #b3e0ff; color: #004c99; }
+
+    footer {
+      margin-top: 30px;
+      font-size: 1em;
+      color: #2e6a2e;
+    }
+
+    /* 📱 Adaptación para celular */
+    @media (max-width: 600px) {
+      h1 { font-size: 1.6em; }
+      #planta-img { width: 220px; }
+      #mensaje { font-size: 1.3em; padding: 10px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <h1>🌱 Estado del Cultivo de Albahaca 🌱</h1>
+
+  <div class="contenedor">
+    <img id="planta-img" src="PLANTAFELIZ.jpg" alt="Estado de la planta">
+    <div id="mensaje" class="feliz">Cargando estado...</div>
+  </div>
+
+  <footer>Lectura en tiempo real desde ThingSpeak</footer>
+
+  <script>
+    const apiKey = "7UIQWW6RYL6IEHZD"; // READ API Key de tu canal
+    const canalID = "3126330";           // ID de tu canal
+    const campo = "field3";              // Campo de humedad del suelo (ajústalo si es otro)
+
+    async function obtenerDatos() {
+      try {
+        const url = `https://api.thingspeak.com/channels/${canalID}/feeds/last.json?api_key=${apiKey}`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        const humedad = parseFloat(data[campo]);
+        const imagen = document.getElementById("planta-img");
+        const mensaje = document.getElementById("mensaje");
+
+        if (isNaN(humedad)) {
+          mensaje.textContent = "Sin datos disponibles 😕";
+          imagen.src = "PLANTASECA.jpg";
+          mensaje.className = "seca";
+          return;
+        }
+
+        if (humedad < 40) {
+          imagen.src = "PLANTASECA.jpg";
+          mensaje.textContent = "🌵 Tengo sed, ¡riégame por favor! 💧";
+          mensaje.className = "seca";
+        } else if (humedad >= 40 && humedad <= 80) {
+          imagen.src = "PLANTAFELIZ.jpg";
+          mensaje.textContent = "🌿 Estoy feliz 😊";
+          mensaje.className = "feliz";
+        } else {
+          imagen.src = "PLANTATRISTE.jpg";
+          mensaje.textContent = "💦 ¡Cuidado! Tengo exceso de riego 💦";
+          mensaje.className = "mojada";
+        }
+      } catch (error) {
+        document.getElementById("mensaje").textContent = "Error al conectar 😞";
+      }
+    }
+
+    obtenerDatos();
+    setInterval(obtenerDatos, 5000); // Actualiza cada 5 segundos
+  </script>
+</body>
+</html>
